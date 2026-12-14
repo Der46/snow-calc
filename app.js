@@ -558,7 +558,75 @@ const bindControls = () => {
     });
 };
 
+/* Splash: CSS plays it; JS only removes it (on end, on tap, or after a safety timeout) */
+const initSplash = () => {
+    const splash = byId("splash");
+    if (!splash) return;
+
+    const remove = () => splash.remove();
+    splash.addEventListener("animationend", (event) => {
+        if (event.target === splash) remove();
+    });
+    splash.addEventListener("click", remove);
+    setTimeout(remove, 1800);
+};
+
+/* 大佬群 logo dialog: logo with team hotspots, plus a tab row */
+const TEAMS = [
+    { src: "team-cm.webp", alt: "CM大佬群" },
+    { src: "team-sof.webp", alt: "SOF大佬群" },
+    { src: "team-gangster.webp", alt: "Gangster大佬群" },
+    { src: "team-cmb.webp", alt: "CM.B大佬群" }
+];
+const MARK = { src: "mark.webp", alt: "大佬群" };
+
+const showTeam = (i) => {
+    const team = TEAMS[i] ?? MARK;
+    const isTeam = team !== MARK;
+    const img = byId("mkImg");
+
+    img.src = team.src;
+    img.alt = team.alt;
+    byId("mkFigure").classList.toggle("is-team", isTeam);
+    byId("mkHotspots").hidden = isTeam;
+    byId("mkHint").classList.toggle("is-hidden", isTeam);
+
+    $$("#mkTabs [role='tab']").forEach((tab) => {
+        tab.setAttribute("aria-selected", String(Number(tab.dataset.team) === (isTeam ? i : -1)));
+    });
+};
+
+const initMarkDialog = () => {
+    const dialog = byId("markDialog");
+    if (!dialog) return;
+
+    $$("[data-open-mark]").forEach((button) => {
+        button.addEventListener("click", () => dialog.showModal());
+    });
+
+    byId("markClose")?.addEventListener("click", () => dialog.close());
+
+    // Clicks on the dialog element itself land on the ::backdrop
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => showTeam(-1));
+
+    $$("#mkHotspots [data-team], #mkTabs [data-team]").forEach((button) => {
+        button.addEventListener("click", () => showTeam(Number(button.dataset.team)));
+    });
+
+    const year = byId("copyrightYear");
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    // Warm the cache so switching teams is instant
+    TEAMS.forEach(({ src }) => {
+        new Image().src = src;
+    });
+};
+
 const initApp = async () => {
+    initMarkDialog();
     await loadI18nJson();
 
     if (!MODES.speed.rounds[currentRound]) currentRound = 1;
@@ -569,4 +637,5 @@ const initApp = async () => {
     refreshView();
 };
 
+initSplash();
 document.addEventListener("DOMContentLoaded", initApp);

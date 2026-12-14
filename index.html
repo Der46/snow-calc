@@ -20,6 +20,8 @@
 </head>
 
 <body>
+    <div class="splash" id="splash" aria-hidden="true"><img src="mark.webp" alt="" width="480" height="480"></div>
+
     <div class="backdrop" aria-hidden="true">
         <div class="snow-layer"></div>
         <div class="speed-lines"></div>
@@ -27,7 +29,7 @@
 
     <main class="app">
         <header class="hero">
-            <p class="credit-stamp"><span data-i18n="credit">大佬群CSL製作</span></p>
+            <button type="button" class="credit-stamp" data-open-mark aria-haspopup="dialog"><span data-i18n="credit">大佬群製作</span></button>
 
             <fieldset class="mode-switch" id="modeSwitch">
                 <legend class="visually-hidden" data-i18n="modeSwitch">活動切換</legend>
@@ -252,9 +254,38 @@
                 <span data-i18n="contactDev">聯絡網頁開發者</span>
             </a>
             <p class="contact-hint" data-i18n="contactHint" data-i18n-strong="LINE|@CSL">加入 LINE 群組後請標記 @CSL</p>
-            <p class="copyright" data-i18n="footer">&copy; 2026 大佬群CSL製作</p>
+            <p class="copyright">Copyright &copy; <span id="copyrightYear">2026</span> <button type="button" class="mark-link" data-open-mark aria-haspopup="dialog">大佬群</button> 製作</p>
         </footer>
     </main>
+
+    <dialog class="mark-dialog" id="markDialog" aria-labelledby="markDialogTitle" closedby="any">
+        <div class="mark-head">
+            <h2 id="markDialogTitle">大佬群</h2>
+            <button type="button" class="mark-close" id="markClose" aria-label="關閉" data-i18n-label="closeDialog">✕</button>
+        </div>
+
+        <div class="mark-body">
+            <div class="mark-figure" id="mkFigure">
+                <img id="mkImg" src="mark.webp" alt="大佬群" width="480" height="480">
+                <div class="mark-hotspots" id="mkHotspots">
+                    <button type="button" class="mark-spot" data-team="0" aria-label="CM大佬群" style="left:6.05%;top:12.2%;width:39.2%;height:20.8%"></button>
+                    <button type="button" class="mark-spot" data-team="1" aria-label="SOF大佬群" style="left:55.2%;top:12.2%;width:40.3%;height:20.5%"></button>
+                    <button type="button" class="mark-spot" data-team="2" aria-label="Gangster大佬群" style="left:1.8%;top:68.2%;width:47.3%;height:19.9%"></button>
+                    <button type="button" class="mark-spot" data-team="3" aria-label="CM.B大佬群" style="left:54%;top:68.2%;width:42.9%;height:19.9%"></button>
+                </div>
+            </div>
+
+            <p class="mark-hint" id="mkHint" data-i18n="markHint">點選隊伍查看</p>
+
+            <div class="mark-tabs" role="tablist" aria-label="大佬群" id="mkTabs">
+                <button type="button" role="tab" data-team="-1" aria-selected="true">大佬群</button>
+                <button type="button" role="tab" data-team="0" aria-selected="false">CM</button>
+                <button type="button" role="tab" data-team="1" aria-selected="false">SOF</button>
+                <button type="button" role="tab" data-team="2" aria-selected="false">Gangster</button>
+                <button type="button" role="tab" data-team="3" aria-selected="false">CM.B</button>
+            </div>
+        </div>
+    </dialog>
 
     <script src="app.js"></script>
 </body>

@@ -20,6 +20,7 @@
 - **自動儲存**：輸入內容即時計算並存到瀏覽器 `localStorage`。
 - **多語系**：繁體中文、English、Tiếng Việt、日本語、한국어、ไทย、Bahasa Indonesia、Español、Português BR。
 - **可加到主畫面**：附 SVG App 圖示與 Web App Manifest。
+- **大佬群開場與 Logo 視窗**：每次開啟播放大佬群 Logo 開場動畫；點標題列印章或頁尾「大佬群」可開啟 Logo 視窗，點徽章或切換列查看各隊伍。
 
 ## 使用方式
 
@@ -46,6 +47,8 @@ python -m http.server 8000
 | `app.js` | 計算邏輯、獎勵階段、策略建議與語系切換 |
 | `i18n.json` | 各語系翻譯字串 |
 | `icon.svg` | App 圖示 |
+| `mark.webp` | 大佬群 Logo（開場動畫與 Logo 視窗） |
+| `team-*.webp` | 四個隊伍的截圖（CM、SOF、Gangster、CM.B） |
 | `manifest.webmanifest` | Web App Manifest |
 
 ## 調整設定
@@ -57,4 +60,4 @@ python -m http.server 8000
 
 ## 製作
 
-© 大佬群CSL製作
+© 大佬群 製作

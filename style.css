@@ -409,6 +409,18 @@ body {
     color: var(--stamp-ink);
     transform: rotate(-4deg);
     box-shadow: 3px 3px 0 var(--stamp-shadow);
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.15s var(--ease);
+}
+
+.credit-stamp:hover {
+    transform: rotate(-4deg) scale(1.04);
+}
+
+.credit-stamp:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
 }
 
 .credit-stamp span {
@@ -1042,6 +1054,258 @@ input:focus {
     font-size: 12px;
 }
 
+.mark-link {
+    padding: 0 1px;
+    border: 0;
+    background: transparent;
+    color: #b8860b;
+    font: inherit;
+    font-weight: 900;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.mark-link:hover {
+    color: #8a6200;
+}
+
+.mark-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* =========================================================
+   Splash: plays on every load, removed by JS when it ends
+   ========================================================= */
+
+.splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 45%, #18257f, #050826 70%);
+    cursor: pointer;
+    animation: splashOut 0.4s ease-in 1s forwards;
+}
+
+.splash img {
+    width: min(78vw, 62vh, 460px);
+    height: auto;
+    animation: splashIn 0.45s var(--ease) both;
+}
+
+@keyframes splashIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+}
+
+@keyframes splashOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* =========================================================
+   大佬群 logo dialog
+   ========================================================= */
+
+.mark-dialog {
+    width: min(520px, calc(100vw - 12px));
+    max-width: none;
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - 12px);
+    padding: 0;
+    border: 1px solid rgba(255, 210, 90, 0.45);
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 40%, #18257f, #050826 80%);
+    box-shadow: 0 24px 60px rgba(5, 8, 38, 0.55);
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.mark-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.mark-dialog::backdrop {
+    background: rgba(5, 8, 38, 0.72);
+}
+
+.mark-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 10px 6px 18px;
+}
+
+.mark-head h2 {
+    margin: 0;
+    color: #ffd65a;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+}
+
+.mark-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.mark-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.mark-close:focus-visible {
+    outline: 2px solid #5ee7ff;
+    outline-offset: 2px;
+}
+
+/* 1 1 auto, never flex: 1 — a 0 basis collapses this to a sliver on iPhone Safari */
+.mark-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 12px 14px;
+}
+
+/* Logo box keeps its square ratio so the % hotspots stay on the badges */
+.mark-figure {
+    position: relative;
+    width: min(100%, calc(100vh - 190px));
+    width: min(100%, calc(100dvh - 190px));
+    margin: 0 auto;
+}
+
+.mark-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    object-fit: contain;
+}
+
+.mark-figure.is-team {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.mark-figure.is-team img {
+    border-radius: 14px;
+    max-height: calc(100vh - 170px);
+    max-height: calc(100dvh - 170px);
+}
+
+.mark-hotspots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.mark-hotspots .mark-spot {
+    pointer-events: auto;
+}
+
+.mark-hotspots[hidden] {
+    display: none;
+}
+
+.mark-spot {
+    position: absolute;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mark-spot:hover,
+.mark-spot:focus-visible {
+    background: rgba(94, 231, 255, 0.18);
+    border-color: rgba(94, 231, 255, 0.85);
+    outline: none;
+}
+
+.mark-hint {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.mark-hint.is-hidden {
+    visibility: hidden;
+}
+
+.mark-tabs {
+    display: grid;
+    grid-template-columns: 1.15fr 0.8fr 0.85fr 1.45fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.mark-tabs button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mark-tabs button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.mark-tabs button:focus-visible {
+    outline: 2px solid #5ee7ff;
+    outline-offset: 1px;
+}
+
+.mark-tabs button[aria-selected="true"] {
+    background: linear-gradient(180deg, #ffe58a 0%, #ffc21a 55%, #d98f00 100%);
+    color: #2a1a00;
+    box-shadow: inset 0 -2px 0 rgba(120, 70, 0, 0.35);
+}
+
+@media (max-width: 360px) {
+    .mark-tabs button {
+        padding-inline: 2px;
+        font-size: 12px;
+    }
+}
+
 /* =========================================================
    Responsive
    ========================================================= */
@@ -1226,5 +1490,14 @@ input:focus {
     *::after {
         animation: none !important;
         transition: none !important;
+    }
+
+    /* Splash still needs its animationend: appear and vanish without motion */
+    .splash {
+        animation: splashOut 0.01s linear 1s forwards !important;
+    }
+
+    .splash img {
+        animation: splashIn 0.01s both !important;
     }
 }
