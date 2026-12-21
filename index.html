@@ -67,28 +67,24 @@
             </fieldset>
         </header>
 
-        <section class="panel reward-panel">
+        <section class="panel reward-panel" aria-labelledby="rewardProgressHeading">
             <div class="section-title">
                 <h2 id="rewardProgressHeading" data-i18n="rewardProgress">獎勵進度</h2>
-                <small id="railStatusText">目前 0%，預估 0%</small>
+                <small id="reachedText">已達成 0 / 15</small>
             </div>
 
-            <div class="legend-row">
-                <span class="legend">
-                    <span class="legend-dot current"></span>
-                    <span data-i18n="legendCurrent">目前已跑進度</span>
-                </span>
-                <span class="legend">
-                    <span class="legend-dot forecast"></span>
-                    <span data-i18n="legendForecast">剩餘雪幣預估可達</span>
-                </span>
-                <span class="legend">
-                    <span class="legend-dot next"></span>
-                    <span data-i18n="legendNext">目前下一階段</span>
-                </span>
+            <div class="stage-progress">
+                <div class="stage-top">
+                    <span id="stageTitle">下一階段：金槌</span>
+                    <span id="stagePercent" class="num">0%</span>
+                </div>
+
+                <progress class="stage-bar" id="stageFill" max="100" value="0" aria-labelledby="stageTitle"></progress>
+
+                <div class="stage-need" id="stageNeedText">還差 4,000 分 ≈ 154 雪幣</div>
             </div>
 
-            <div class="reward-rail-wrap" role="region" tabindex="0" aria-labelledby="rewardProgressHeading">
+            <div class="reward-rail-wrap" id="rewardRailWrap" role="region" tabindex="0" aria-labelledby="rewardProgressHeading">
                 <div class="reward-rail">
                     <div class="rail-line">
                         <div class="rail-forecast-fill" id="railForecastFill"></div>
@@ -99,149 +95,133 @@
                 </div>
             </div>
 
-            <div class="stage-progress">
-                <div class="stage-top">
-                    <span id="stageTitle">下一階段：金槌</span>
-                    <span id="stagePercent" class="num">0%</span>
-                </div>
-
-                <progress class="stage-bar" id="stageFill" max="100" value="0" aria-labelledby="stageTitle"></progress>
+            <div class="legend-row">
+                <span class="legend">
+                    <span class="legend-dot current"></span>
+                    <span data-i18n="current">目前</span>
+                    <b class="num" id="railCurrentText">0%</b>
+                </span>
+                <span class="legend">
+                    <span class="legend-dot forecast"></span>
+                    <span data-i18n="forecast">預估</span>
+                    <b class="num" id="railForecastText">0%</b>
+                </span>
+                <span class="legend">
+                    <span class="legend-dot next"></span>
+                    <span data-i18n="legendNext">下一階段</span>
+                </span>
             </div>
         </section>
 
-        <section class="panel dashboard-panel">
-            <div class="section-title">
-                <h2 data-i18n="teamScoreAndResult">隊伍分數與計算結果</h2>
-            </div>
+        <div class="dashboard-grid">
+            <section class="panel team-panel" aria-labelledby="teamScoreHeading">
+                <div class="section-title">
+                    <h2 id="teamScoreHeading" data-i18n="teamScore">隊伍分數</h2>
+                    <small data-i18n="autoSaveHint">即時計算，自動儲存</small>
+                </div>
 
-            <div class="dashboard-grid">
-                <form class="input-area" id="scoreForm" aria-labelledby="teamScoreHeading">
-                    <div class="block-title">
-                        <h3 id="teamScoreHeading" data-i18n="teamScore">隊伍分數</h3>
-                        <small data-i18n="autoSaveHint">輸入後即時計算並自動儲存</small>
+                <div class="key-metrics">
+                    <div class="key-metric">
+                        <div class="name" data-i18n="forecastTotalScore">預估最終總分</div>
+                        <div class="value num" id="forecastTotalScoreText">0</div>
+                        <div class="sub" id="forecastBreakdownText">0 + 0</div>
                     </div>
 
-                    <div class="input-grid">
-                        <div class="player-input-card self">
-                            <div class="player-input-title">
-                                <span class="mini-avatar" data-i18n="youAvatar">你</span>
-                                <span data-i18n="self">自己</span>
-                            </div>
-
-                            <div class="player-input-fields">
-                                <div>
-                                    <label for="myScore" data-i18n="currentScore">目前分數</label>
-                                    <input id="myScore" name="myScore" enterkeyhint="next" type="number" min="0" step="1" value="0" inputmode="numeric" />
-                                </div>
-
-                                <div>
-                                    <label for="myCoins" data-i18n="remainingCoins">剩餘雪幣</label>
-                                    <input id="myCoins" name="myCoins" enterkeyhint="next" type="number" min="0" step="1" value="0" inputmode="numeric" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="player-input-card friend">
-                            <div class="player-input-title">
-                                <span class="mini-avatar friend" data-i18n="friendAvatar">友</span>
-                                <span data-i18n="friend">隊友</span>
-                            </div>
-
-                            <div class="player-input-fields">
-                                <div>
-                                    <label for="teammateScore" data-i18n="currentScore">目前分數</label>
-                                    <input id="teammateScore" name="teammateScore" enterkeyhint="next" type="number" min="0" step="1" value="0"
-                                        inputmode="numeric" />
-                                </div>
-
-                                <div>
-                                    <label for="teammateCoins" data-i18n="remainingCoins">剩餘雪幣</label>
-                                    <input id="teammateCoins" name="teammateCoins" enterkeyhint="done" type="number" min="0" step="1" value="0"
-                                        inputmode="numeric" />
-                                </div>
-                            </div>
-                        </div>
+                    <div class="key-metric need">
+                        <div class="name" data-i18n="needAll">全部獎勵還缺</div>
+                        <div class="value num" id="needAllText">80,577 <small>幣</small></div>
+                        <div class="sub" id="needAllSubText">已扣除剩餘雪幣</div>
                     </div>
+                </div>
 
-                    <div class="clear-row">
-                        <button type="button" id="clearButton" class="clear-button" data-i18n="clearAll">清空全部</button>
-                    </div>
+                <form class="score-form" id="scoreForm" aria-labelledby="teamScoreHeading">
+                    <span class="col-name" id="colScore" data-i18n="currentScore">目前分數</span>
+                    <span class="col-name" id="colCoins" data-i18n="remainingCoins">剩餘雪幣</span>
+
+                    <span class="player" id="rowSelf" data-i18n="self">自己</span>
+                    <input id="myScore" name="myScore" aria-labelledby="rowSelf colScore" enterkeyhint="next" type="number" min="0" step="1" value="0" inputmode="numeric" />
+                    <input id="myCoins" name="myCoins" aria-labelledby="rowSelf colCoins" enterkeyhint="next" type="number" min="0" step="1" value="0" inputmode="numeric" />
+
+                    <span class="player friend" id="rowFriend" data-i18n="friend">隊友</span>
+                    <input id="teammateScore" name="teammateScore" aria-labelledby="rowFriend colScore" enterkeyhint="next" type="number" min="0" step="1" value="0" inputmode="numeric" />
+                    <input id="teammateCoins" name="teammateCoins" aria-labelledby="rowFriend colCoins" enterkeyhint="done" type="number" min="0" step="1" value="0" inputmode="numeric" />
                 </form>
 
-                <div class="result-area">
-                    <div class="block-title">
-                        <h3 data-i18n="result">計算結果</h3>
-                        <small data-i18n="fixedRateSmall">固定換算 26 分 / 雪幣</small>
+                <div class="detail-area">
+                    <details class="score-details" id="scoreDetails">
+                        <summary data-i18n="details">詳細計算</summary>
+
+                        <table class="detail-table">
+                            <thead>
+                                <tr>
+                                    <td></td>
+                                    <th scope="col" data-i18n="current">目前</th>
+                                    <th scope="col" data-i18n="forecast">預估</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row" data-i18n="totalScore">總分</th>
+                                    <td id="currentTotalScoreText">0</td>
+                                    <td id="forecastTotalCellText">0</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" data-i18n="reachedStage">已達階段</th>
+                                    <td id="currentLevelText">0 / 15</td>
+                                    <td id="forecastLevelText">0 / 15</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" data-i18n="nextThreshold">下一階段門檻</th>
+                                    <td id="nextThresholdText">4,000</td>
+                                    <td id="forecastThresholdText">4,000</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" data-i18n="needNextStage">距下一階段</th>
+                                    <td id="currentNeedText"></td>
+                                    <td id="forecastNeedText"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row" data-i18n="needFinalStage">距全部完成</th>
+                                    <td id="currentFinalText"></td>
+                                    <td id="forecastFinalText"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p class="detail-formula" id="forecastFormulaText">剩餘雪幣 0 × 26 = +0 分</p>
+                    </details>
+
+                    <button type="button" id="clearButton" class="clear-button" data-i18n="clearAll">清空全部</button>
+                </div>
+            </section>
+
+            <section class="panel strategy-panel" aria-labelledby="strategyHeading">
+                <div class="section-title">
+                    <h2 id="strategyHeading" data-i18n="strategyTitle">建議轉法</h2>
+                    <small data-i18n="strategyHint">依剩餘雪幣自動建議</small>
+                </div>
+
+                <p class="strategy-status" id="strategyStatusText">雪幣不足 2,000，暫不建議使用倍率策略</p>
+
+                <ol class="strategy-list" id="strategyList" hidden></ol>
+
+                <div class="strategy-facts">
+                    <div class="fact">
+                        <div class="name" data-i18n="strategyCost">所需雪幣</div>
+                        <div class="value num" id="strategyCostText">≥ 2,000</div>
+                        <div class="sub" id="strategyCostSubText">還差 2,000</div>
                     </div>
 
-                    <div class="metric-grid">
-                        <div class="metric hero-metric">
-                            <div class="name" data-i18n="currentTotalScore">目前總分</div>
-                            <div class="value" id="currentTotalScoreText">0</div>
-                        </div>
-
-                        <div class="metric hero-metric forecast">
-                            <div class="name" data-i18n="forecastTotalScore">估計總分</div>
-                            <div class="value" id="forecastTotalScoreText">0</div>
-                        </div>
-
-                        <div class="metric warn">
-                            <div class="name" data-i18n="needNextStage">距離下一階段</div>
-                            <div class="value" id="needScoreText">4,000</div>
-                        </div>
-
-                        <div class="metric bad">
-                            <div class="name" data-i18n="needCoinsNextStage">距離下一階段需準備雪幣</div>
-                            <div class="value" id="actualCoinsText">154</div>
-                        </div>
-
-                        <div class="metric">
-                            <div class="name" data-i18n="nextThreshold">下一階段門檻</div>
-                            <div class="value" id="nextThresholdText">4,000</div>
-                        </div>
-
-                        <div class="metric forecast">
-                            <div class="name" data-i18n="forecastAddScore">預估可增加分數</div>
-                            <div class="value" id="forecastAddScoreText">0</div>
-                        </div>
-
-                        <div class="metric">
-                            <div class="name" data-i18n="currentReachedStage">目前已達階段</div>
-                            <div class="value" id="currentLevelText">0 / 15</div>
-                        </div>
-
-                        <div class="metric forecast">
-                            <div class="name" data-i18n="forecastReachedStage">預估可達階段</div>
-                            <div class="value" id="forecastLevelText">0 / 15</div>
-                        </div>
-
-                        <div class="metric warn wide">
-                            <div class="name" data-i18n="forecastNeedNextStage">預估後距離下一階段</div>
-                            <div class="value" id="forecastNeedText">4,000 分 / 154 幣</div>
-                        </div>
-                    </div>
-
-                    <div class="strategy-panel">
-                        <div class="block-title strategy-title">
-                            <h3 data-i18n="strategyTitle">建議轉法</h3>
-                            <small data-i18n="strategyHint">依剩餘雪幣自動建議</small>
-                        </div>
-
-                        <div class="strategy-card" id="strategyCard">
-                            <div class="strategy-status" id="strategyStatusText">
-                                目前剩餘雪幣不足 2,000，暫不建議使用倍率策略。
-                            </div>
-
-                            <ol class="strategy-list" id="strategyList"></ol>
-
-                            <div class="strategy-note" data-i18n="strategyResetNote">
-                                ※ 以上方法若提前中最高分數，請重新計數。
-                            </div>
-                        </div>
+                    <div class="fact">
+                        <div class="name" data-i18n="strategyResult">預期結果</div>
+                        <div class="value num" id="strategyResultText">0 <small>分</small></div>
+                        <div class="sub" id="strategyResultSubText">已達成 0 / 15</div>
                     </div>
                 </div>
-            </div>
-        </section>
+
+                <p class="strategy-note" id="strategyNote" data-i18n="strategyResetNote" hidden>※ 提前中最高分數，請重新計數</p>
+            </section>
+        </div>
 
         <footer class="footer">
             <a class="contact-link"

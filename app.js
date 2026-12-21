@@ -145,6 +145,9 @@ const t = (key, params = {}) => {
         ...params
     };
 
+    // {coin} is the event's own token name, so one sentence serves every event
+    if (text.includes("{coin}")) mergedParams.coin = t("coinName");
+
     Object.entries(mergedParams).forEach(([name, value]) => {
         const shown = typeof value === "number" && name !== "year"
             ? value.toLocaleString(getLocale())
@@ -296,6 +299,21 @@ const renderRewardRail = (currentScore, forecastScore, currentNextReward, foreca
     });
 
     rewardList.replaceChildren(...steps);
+    revealNextReward(steps, currentNextReward ? rewards.indexOf(currentNextReward) : rewards.length - 1);
+};
+
+// Phones only fit a few rewards, so bring the next one into view.
+// Runs only when the target changes, never fighting the user's own scrolling.
+let revealedReward = "";
+
+const revealNextReward = (steps, index) => {
+    const target = `${currentMode}-${getRound()}-${index}`;
+    if (target === revealedReward) return;
+    revealedReward = target;
+
+    const wrap = byId("rewardRailWrap");
+    const step = steps[index];
+    wrap.scrollLeft = step.offsetLeft - (wrap.clientWidth - step.offsetWidth) / 2;
 };
 
 const calculate = () => {
@@ -321,7 +339,7 @@ const calculate = () => {
         forecastData
     });
 
-    updateStrategySuggestion(remainingCoins);
+    updateStrategySuggestion({ remainingCoins, forecastScore, forecastData });
 
     renderRewardRail(
         totalScore,
@@ -333,98 +351,179 @@ const calculate = () => {
     saveState();
 };
 
+// Where a score sits on the rail: dot n is centred at (n - 0.5) / total of the track
+const getRailPosition = (data) => {
+    if (data.completed) return 100;
+
+    const stage = data.stagePercent / 100;
+    const steps = data.currentLevel === 0 ? stage / 2 : data.currentLevel - 0.5 + stage;
+    return (steps / getRewards().length) * 100;
+};
+
+// Score and coins still missing before the very last reward
+const getFinalGap = (score) => {
+    const needScore = Math.max(0, getRewards().at(-1).threshold - score);
+    return { needScore, needCoins: Math.ceil(needScore / getPointPerCoin()) };
+};
+
+const setText = (id, text) => {
+    byId(id).textContent = text;
+};
+
+// Big figure with its unit in smaller type
+const setAmount = (id, text, unitKey) => {
+    const unit = document.createElement("small");
+    unit.textContent = t(unitKey);
+    byId(id).replaceChildren(text, " ", unit);
+};
+
+const withScoreUnit = (text) => `${text} ${t("scoreUnit")}`;
+const withCoinUnit = (text) => `${text} ${t("coinUnit")}`;
+
 const updateResult = (data) => {
-    const { currentData: current, forecastData: forecast } = data;
+    updateRewardSection(data);
+    updateTeamSection(data);
+    updateDetailTable(data);
+};
 
-    const forecastExtraPercent = Math.max(0, forecast.railPercent - current.railPercent);
+const updateRewardSection = ({ currentData: current, forecastData: forecast }) => {
+    const currentPosition = getRailPosition(current);
+    const forecastPosition = getRailPosition(forecast);
 
-    byId("railFill").style.width = `${current.railPercent}%`;
-    byId("railForecastFill").style.left = `${current.railPercent}%`;
-    byId("railForecastFill").style.width = `${forecastExtraPercent}%`;
+    byId("railFill").style.width = `${currentPosition}%`;
+    byId("railForecastFill").style.left = `${currentPosition}%`;
+    byId("railForecastFill").style.width = `${Math.max(0, forecastPosition - currentPosition)}%`;
+
+    setText("railCurrentText", `${formatDecimal(current.railPercent, 1)}%`);
+    setText("railForecastText", `${formatDecimal(forecast.railPercent, 1)}%`);
+    setText("reachedText", t("reachedCount", { n: current.currentLevel, total: getRewards().length }));
 
     byId("stageFill").value = current.stagePercent;
-    byId("stagePercent").textContent = `${formatDecimal(current.stagePercent, 1)}%`;
-    byId("railStatusText").textContent = t("railStatus", {
-        current: formatDecimal(current.railPercent, 1),
-        forecast: formatDecimal(forecast.railPercent, 1)
-    });
+    setText("stagePercent", `${formatDecimal(current.stagePercent, 1)}%`);
+    setText("stageTitle", current.completed
+        ? t("allCompletedStage")
+        : t("nextStage", { reward: getRewardName(current.nextReward) }));
 
-    updateCurrentSection(data, current);
-    updateForecastSection(data, forecast);
+    byId("stageNeedText").hidden = current.completed;
+    setText("stageNeedText", t("stageNeed", {
+        score: Math.ceil(current.needScore),
+        coins: current.actualCoins
+    }));
 };
 
-const updateCurrentSection = (data, current) => {
+const updateTeamSection = (data) => {
+    const gap = getFinalGap(data.forecastScore);
+
+    setText("forecastTotalScoreText", formatFloor(data.forecastScore));
+    setText("forecastBreakdownText", `${formatFloor(data.totalScore)} + ${formatFloor(data.forecastAddScore)}`);
+
+    if (data.forecastData.completed) {
+        setText("needAllText", t(data.currentData.completed ? "completed" : "canFinishAll"));
+    } else {
+        setAmount("needAllText", formatInt(gap.needCoins), "coinUnit");
+    }
+
+    byId("needAllText").classList.toggle("is-text", data.forecastData.completed);
+    setText("needAllSubText", data.currentData.completed ? "" : t("needAllSub"));
+};
+
+const updateDetailTable = (data) => {
     const total = getRewards().length;
+    const setGap = (id, needScore, needCoins) => {
+        if (needScore <= 0) {
+            setText(id, t("completed"));
+            return;
+        }
 
-    byId("currentTotalScoreText").textContent = formatFloor(data.totalScore);
-    byId("currentLevelText").textContent = `${current.currentLevel} / ${total}`;
+        const coins = document.createElement("small");
+        coins.textContent = withCoinUnit(formatInt(needCoins));
+        byId(id).replaceChildren(withScoreUnit(formatInt(needScore)), coins);
+    };
 
-    if (current.completed) {
-        byId("needScoreText").textContent = "0";
-        byId("actualCoinsText").textContent = "0";
-        byId("nextThresholdText").textContent = t("completed");
-        byId("stageTitle").textContent = t("allCompletedStage");
-        return;
-    }
+    const fillColumn = (progress, ids) => {
+        const final = getFinalGap(progress.score);
 
-    byId("needScoreText").textContent = formatInt(current.needScore);
-    byId("actualCoinsText").textContent = formatInt(current.actualCoins);
-    byId("nextThresholdText").textContent = formatFloor(current.nextThreshold);
+        setText(ids.total, formatFloor(progress.score));
+        setText(ids.level, `${progress.currentLevel} / ${total}`);
+        setText(ids.threshold, progress.completed ? t("completed") : formatFloor(progress.nextThreshold));
+        setGap(ids.next, progress.needScore, progress.actualCoins);
+        setGap(ids.final, final.needScore, final.needCoins);
+    };
 
-    byId("stageTitle").textContent = t("nextStage", {
-        reward: getRewardName(current.nextReward)
+    fillColumn(data.currentData, {
+        total: "currentTotalScoreText",
+        level: "currentLevelText",
+        threshold: "nextThresholdText",
+        next: "currentNeedText",
+        final: "currentFinalText"
     });
+    fillColumn(data.forecastData, {
+        total: "forecastTotalCellText",
+        level: "forecastLevelText",
+        threshold: "forecastThresholdText",
+        next: "forecastNeedText",
+        final: "forecastFinalText"
+    });
+
+    setText("forecastFormulaText",
+        `${t("remainingCoins")} ${formatFloor(data.remainingCoins)} × ${getPointPerCoin()} = `
+        + withScoreUnit(`+${formatFloor(data.forecastAddScore)}`));
 };
 
-const updateForecastSection = (data, forecast) => {
-    byId("forecastAddScoreText").textContent = formatFloor(data.forecastAddScore);
-    byId("forecastTotalScoreText").textContent = formatFloor(data.forecastScore);
-    byId("forecastLevelText").textContent = `${forecast.currentLevel} / ${getRewards().length}`;
-
-    if (forecast.completed) {
-        byId("forecastNeedText").textContent = t("completed");
-        return;
+// Highest tier first; a step without `times` runs until the top score is hit
+const STRATEGIES = [
+    {
+        minCoins: 5000,
+        nameKey: "strategyHigh",
+        steps: [
+            { multiplier: 1, times: 10 },
+            { multiplier: 3, times: 10 },
+            { multiplier: 10, times: 10 },
+            { multiplier: 30, times: 5 },
+            { multiplier: 50 }
+        ]
+    },
+    {
+        minCoins: 2000,
+        nameKey: "strategyMedium",
+        steps: [
+            { multiplier: 1, times: 8 },
+            { multiplier: 3, times: 8 },
+            { multiplier: 10 }
+        ]
     }
+];
 
-    const forecastNeedCoins = Math.ceil(forecast.needScore / getPointPerCoin());
-
-    byId("forecastNeedText").textContent =
-        `${formatInt(forecast.needScore)} ${t("scoreUnit")} / ${formatInt(forecastNeedCoins)} ${t("coinUnit")}`;
-};
-
-const updateStrategySuggestion = (remainingCoins) => {
-    const strategyStatusText = byId("strategyStatusText");
+const updateStrategySuggestion = ({ remainingCoins, forecastScore, forecastData }) => {
+    const strategy = STRATEGIES.find(({ minCoins }) => remainingCoins >= minCoins);
+    const minCoins = (strategy ?? STRATEGIES.at(-1)).minCoins;
     const strategyList = byId("strategyList");
 
-    if (!strategyStatusText || !strategyList) return;
+    setText("strategyStatusText", strategy ? t(strategy.nameKey) : t("strategyLow", { min: minCoins }));
 
-    let statusKey = "strategyStatusLow";
-    let steps = [];
+    setText("strategyCostText", `≥ ${formatInt(minCoins)}`);
+    setText("strategyCostSubText", strategy
+        ? t("teamHas", { n: remainingCoins })
+        : t("shortBy", { n: minCoins - remainingCoins }));
 
-    if (remainingCoins >= 5000) {
-        statusKey = "strategyStatusHigh";
-        steps = [
-            t("strategyStep1xTimes", { times: 10 }),
-            t("strategyStep3xTimes", { times: 10 }),
-            t("strategyStep10xTimes", { times: 10 }),
-            t("strategyStep30xTimes", { times: 5 }),
-            t("strategyStep50xUntil")
-        ];
-    } else if (remainingCoins >= 2000) {
-        statusKey = "strategyStatusMedium";
-        steps = [
-            t("strategyStep1xTimes", { times: 8 }),
-            t("strategyStep3xTimes", { times: 8 }),
-            t("strategyStep10xUntil")
-        ];
-    }
+    setAmount("strategyResultText", formatFloor(forecastScore), "scoreUnit");
+    setText("strategyResultSubText", t("reachedCount", {
+        n: forecastData.currentLevel,
+        total: getRewards().length
+    }));
 
-    strategyStatusText.textContent = t(statusKey);
-    strategyList.hidden = steps.length === 0;
+    strategyList.hidden = !strategy;
+    byId("strategyNote").hidden = !strategy;
 
-    strategyList.replaceChildren(...steps.map((step) => {
+    strategyList.replaceChildren(...(strategy?.steps ?? []).map(({ multiplier, times }) => {
         const li = document.createElement("li");
-        li.textContent = step;
+        const rate = document.createElement("b");
+        const count = document.createElement("span");
+
+        rate.className = "num";
+        rate.textContent = `${multiplier}×`;
+        count.textContent = times ? t("strategyTimes", { times }) : t("strategyUntil");
+        li.append(rate, " ", count);
         return li;
     }));
 };
@@ -533,6 +632,13 @@ const bindControls = () => {
     const scoreForm = byId("scoreForm");
     scoreForm?.addEventListener("input", calculate);
     scoreForm?.addEventListener("submit", (event) => event.preventDefault());
+    // Typing replaces the placeholder 0 instead of appending to it
+    scoreForm?.addEventListener("focusin", ({ target }) => {
+        if (target.value === "0") target.select();
+    });
+
+    // Collapsed on phones to save scrolling; wider screens have room for it
+    byId("scoreDetails").open = matchMedia("(min-width: 681px)").matches;
 
     byId("clearButton")?.addEventListener("click", resetAll);
 
