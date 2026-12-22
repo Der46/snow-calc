@@ -473,91 +473,41 @@ const updateDetailTable = (data) => {
         + withScoreUnit(`+${formatFloor(data.forecastAddScore)}`));
 };
 
-// One plan per event, highest tier first.
-// A step without `times` runs until `untilKey` happens; `all` means every spin.
-// A tier with minCoins 0 is the fallback when the team is short of every other tier.
-const STRATEGIES = {
-    avalanche: {
-        untilKey: "strategyUntil",
-        noteKey: "strategyResetNote",
-        tiers: [
-            {
-                minCoins: 5000,
-                nameKey: "strategyHigh",
-                steps: [
-                    { multiplier: 1, times: 10 },
-                    { multiplier: 3, times: 10 },
-                    { multiplier: 10, times: 10 },
-                    { multiplier: 30, times: 5 },
-                    { multiplier: 50 }
-                ]
-            },
-            {
-                minCoins: 2000,
-                nameKey: "strategyMedium",
-                steps: [
-                    { multiplier: 1, times: 8 },
-                    { multiplier: 3, times: 8 },
-                    { multiplier: 10 }
-                ]
-            }
+// Shared by both events, highest tier first; a step without `times` runs until the top score is hit
+const STRATEGIES = [
+    {
+        minCoins: 5000,
+        nameKey: "strategyHigh",
+        steps: [
+            { multiplier: 1, times: 10 },
+            { multiplier: 3, times: 10 },
+            { multiplier: 10, times: 10 },
+            { multiplier: 30, times: 5 },
+            { multiplier: 50 }
         ]
     },
-    speed: {
-        untilKey: "strategyUntilPurple",
-        noteKey: "strategyResetPurple",
-        coinsPerSpin: 10, // 1× = 10 Speedies, so each step shows its total
-        tiers: [
-            {
-                minCoins: 10000,
-                nameKey: "strategySeq1",
-                steps: [
-                    { multiplier: 1, times: 10 },
-                    { multiplier: 3, times: 5 },
-                    { multiplier: 10, times: 5 },
-                    { multiplier: 30, times: 5 },
-                    { multiplier: 50, times: 5 },
-                    { multiplier: 100 }
-                ]
-            },
-            {
-                minCoins: 5000,
-                nameKey: "strategySeq2",
-                steps: [
-                    { multiplier: 1, times: 7 },
-                    { multiplier: 3, times: 7 },
-                    { multiplier: 10, times: 7 },
-                    { multiplier: 30, times: 7 },
-                    { multiplier: 50 }
-                ]
-            },
-            {
-                minCoins: 0,
-                nameKey: "strategySeq3",
-                steps: [{ multiplier: 1, all: true }]
-            }
+    {
+        minCoins: 2000,
+        nameKey: "strategyMedium",
+        steps: [
+            { multiplier: 1, times: 8 },
+            { multiplier: 3, times: 8 },
+            { multiplier: 10 }
         ]
     }
-};
+];
 
 const updateStrategySuggestion = ({ remainingCoins, forecastScore, forecastData }) => {
-    const plan = STRATEGIES[currentMode];
-    const strategy = plan.tiers.find(({ minCoins }) => remainingCoins >= minCoins);
-    // A team below every real threshold is working towards the lowest one
-    const isShort = !strategy || strategy.minCoins === 0;
-    const minCoins = isShort
-        ? plan.tiers.findLast(({ minCoins }) => minCoins > 0).minCoins
-        : strategy.minCoins;
+    const strategy = STRATEGIES.find(({ minCoins }) => remainingCoins >= minCoins);
+    const minCoins = (strategy ?? STRATEGIES.at(-1)).minCoins;
     const strategyList = byId("strategyList");
 
-    setText("strategyStatusText", strategy
-        ? t(strategy.nameKey, { min: minCoins })
-        : t("strategyLow", { min: minCoins }));
+    setText("strategyStatusText", strategy ? t(strategy.nameKey) : t("strategyLow", { min: minCoins }));
 
     setText("strategyCostText", `≥ ${formatInt(minCoins)}`);
-    setText("strategyCostSubText", isShort
-        ? t("shortBy", { n: minCoins - remainingCoins })
-        : t("teamHas", { n: remainingCoins }));
+    setText("strategyCostSubText", strategy
+        ? t("teamHas", { n: remainingCoins })
+        : t("shortBy", { n: minCoins - remainingCoins }));
 
     setAmount("strategyResultText", formatFloor(forecastScore), "scoreUnit");
     setText("strategyResultSubText", t("reachedCount", {
@@ -567,27 +517,16 @@ const updateStrategySuggestion = ({ remainingCoins, forecastScore, forecastData 
 
     strategyList.hidden = !strategy;
     byId("strategyNote").hidden = !strategy;
-    setText("strategyNote", t(plan.noteKey));
 
-    strategyList.replaceChildren(...(strategy?.steps ?? []).map(({ multiplier, times, all }) => {
+    strategyList.replaceChildren(...(strategy?.steps ?? []).map(({ multiplier, times }) => {
         const li = document.createElement("li");
         const rate = document.createElement("b");
         const count = document.createElement("span");
 
         rate.className = "num";
         rate.textContent = `${multiplier}×`;
-        count.textContent = all
-            ? t("strategyAllSpins")
-            : times ? t("strategyTimes", { times }) : t(plan.untilKey);
+        count.textContent = times ? t("strategyTimes", { times }) : t("strategyUntil");
         li.append(rate, " ", count);
-
-        if (plan.coinsPerSpin && times) {
-            const total = document.createElement("small");
-            total.className = "num";
-            total.textContent = `= ${formatFloor(times * multiplier * plan.coinsPerSpin)}`;
-            li.append(total);
-        }
-
         return li;
     }));
 };

@@ -1087,14 +1087,6 @@ input:focus {
     line-height: 1.1;
 }
 
-/* Speedies a step uses in total, e.g. "= 1,500" */
-.strategy-list small {
-    display: block;
-    margin-top: 2px;
-    color: var(--muted);
-    font-size: 11px;
-}
-
 .strategy-note {
     margin: 10px 0 0;
     color: var(--muted);
