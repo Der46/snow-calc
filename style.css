@@ -309,7 +309,7 @@ body {
 
 .credit-stamp { grid-area: stamp; justify-self: end; }
 .mode-switch { grid-area: mode; }
-.language-select { grid-area: lang; }
+.language-picker { grid-area: lang; }
 .fixed-rate { grid-area: rate; justify-self: start; }
 .round-switch { grid-area: rounds; justify-self: end; }
 
@@ -383,6 +383,17 @@ body {
     flex: none;
     font-size: 17px;
     line-height: 1;
+}
+
+/* Phones show a short "🌐 EN" button; the real select sits invisibly on top
+   so tapping still opens the native picker with full language names */
+.language-picker {
+    position: relative;
+    display: grid;
+}
+
+.language-short {
+    display: none;
 }
 
 .language-select {
@@ -753,15 +764,24 @@ body {
 }
 
 /* =========================================================
-   Dashboard: team score + suggested spins
+   Board: the three cards
+   Source order is the phone order (team → rewards → spins);
+   wide screens lay rewards across the top instead.
    ========================================================= */
 
-.dashboard-grid {
+.board {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 22px;
+    grid-template-areas:
+        "reward reward"
+        "team strategy";
+    column-gap: 22px;
     align-items: start;
 }
+
+.reward-panel { grid-area: reward; }
+.team-panel { grid-area: team; }
+.strategy-panel { grid-area: strategy; }
 
 .key-metrics,
 .strategy-facts {
@@ -1067,6 +1087,14 @@ input:focus {
     line-height: 1.1;
 }
 
+/* Speedies a step uses in total, e.g. "= 1,500" */
+.strategy-list small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
 .strategy-note {
     margin: 10px 0 0;
     color: var(--muted);
@@ -1137,6 +1165,14 @@ input:focus {
     color: var(--muted);
     font-size: 14px;
     font-weight: 700;
+}
+
+/* A light pill keeps these readable over the dark race track at the bottom */
+.contact-hint,
+.footer .copyright {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
 }
 
 .contact-hint strong {
@@ -1406,9 +1442,8 @@ input:focus {
    ========================================================= */
 
 @media (max-width: 980px) {
-    .dashboard-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
+    .board {
+        display: block;
     }
 }
 
@@ -1436,11 +1471,12 @@ input:focus {
 
     .hero {
         position: relative;
-        grid-template-columns: minmax(0, 1fr) auto;
+        /* The event switch gets a full row so its labels never wrap */
+        grid-template-columns: minmax(0, 1fr) auto auto;
         grid-template-areas:
-            "mode stamp"
-            "rate lang"
-            "rounds rounds";
+            "mode mode mode"
+            "rate stamp lang"
+            "rounds rounds rounds";
         column-gap: 8px;
         row-gap: 6px;
         padding: 6px 10px;
@@ -1485,10 +1521,10 @@ input:focus {
     }
 
     .mode-tab {
-        flex: 1 1 auto;
+        flex: 1 1 0;
         justify-content: center;
         gap: 4px;
-        min-height: 42px;
+        min-height: 44px;
         padding: 4px 6px;
         font-size: 13px;
         line-height: 1.15;
@@ -1511,14 +1547,51 @@ input:focus {
         background: none;
         font-size: 12px;
         line-height: 1.25;
+        text-wrap: balance;
+    }
+
+    .language-short {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        padding: 0 12px;
+        border: var(--chip-border);
+        border-radius: 999px;
+        background: var(--surface-solid);
+        font-size: 14px;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+
+    .language-short::before {
+        content: "🌐";
+        font-size: 15px;
+    }
+
+    .language-short::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 2px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
     }
 
     /* 16px keeps iOS from zooming the page when the picker opens */
     .language-select {
-        max-width: 112px;
-        padding: 4px 8px;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        min-height: 0;
         font-size: 16px;
-        text-overflow: ellipsis;
+        opacity: 0;
+    }
+
+    .language-picker:has(select:focus-visible) .language-short {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
     }
 
     .round-switch {
@@ -1582,8 +1655,9 @@ input:focus {
         scrollbar-width: none;
     }
 
+    /* Wide enough that "Pumpkin Halloween Chest" stays on two lines */
     .reward-rail {
-        --step-w: 88px;
+        --step-w: 102px;
         --dot: 40px;
         --rail-pad: 12px;
         --line-h: 10px;

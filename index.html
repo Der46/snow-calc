@@ -45,17 +45,20 @@
                 </label>
             </fieldset>
 
-            <select id="languageSelect" class="language-select" aria-label="Language">
-                <option value="zh-Hant">繁體中文</option>
-                <option value="en">English</option>
-                <option value="vi">Tiếng Việt</option>
-                <option value="ja">日本語</option>
-                <option value="ko">한국어</option>
-                <option value="th">ไทย</option>
-                <option value="id">Bahasa Indonesia</option>
-                <option value="es">Español</option>
-                <option value="pt-BR">Português BR</option>
-            </select>
+            <label class="language-picker">
+                <span class="language-short" id="languageShort" aria-hidden="true">繁中</span>
+                <select id="languageSelect" class="language-select" aria-label="Language">
+                    <option value="zh-Hant">繁體中文</option>
+                    <option value="en">English</option>
+                    <option value="vi">Tiếng Việt</option>
+                    <option value="ja">日本語</option>
+                    <option value="ko">한국어</option>
+                    <option value="th">ไทย</option>
+                    <option value="id">Bahasa Indonesia</option>
+                    <option value="es">Español</option>
+                    <option value="pt-BR">Português BR</option>
+                </select>
+            </label>
 
             <div class="fixed-rate" data-i18n="fixedRate">❄️ 固定換算：1 雪幣 ≈ 26 分</div>
 
@@ -67,53 +70,7 @@
             </fieldset>
         </header>
 
-        <section class="panel reward-panel" aria-labelledby="rewardProgressHeading">
-            <div class="section-title">
-                <h2 id="rewardProgressHeading" data-i18n="rewardProgress">獎勵進度</h2>
-                <small id="reachedText">已達成 0 / 15</small>
-            </div>
-
-            <div class="stage-progress">
-                <div class="stage-top">
-                    <span id="stageTitle">下一階段：金槌</span>
-                    <span id="stagePercent" class="num">0%</span>
-                </div>
-
-                <progress class="stage-bar" id="stageFill" max="100" value="0" aria-labelledby="stageTitle"></progress>
-
-                <div class="stage-need" id="stageNeedText">還差 4,000 分 ≈ 154 雪幣</div>
-            </div>
-
-            <div class="reward-rail-wrap" id="rewardRailWrap" role="region" tabindex="0" aria-labelledby="rewardProgressHeading">
-                <div class="reward-rail">
-                    <div class="rail-line">
-                        <div class="rail-forecast-fill" id="railForecastFill"></div>
-                        <div class="rail-fill" id="railFill"></div>
-                    </div>
-
-                    <div class="reward-list" id="rewardList"></div>
-                </div>
-            </div>
-
-            <div class="legend-row">
-                <span class="legend">
-                    <span class="legend-dot current"></span>
-                    <span data-i18n="current">目前</span>
-                    <b class="num" id="railCurrentText">0%</b>
-                </span>
-                <span class="legend">
-                    <span class="legend-dot forecast"></span>
-                    <span data-i18n="forecast">預估</span>
-                    <b class="num" id="railForecastText">0%</b>
-                </span>
-                <span class="legend">
-                    <span class="legend-dot next"></span>
-                    <span data-i18n="legendNext">下一階段</span>
-                </span>
-            </div>
-        </section>
-
-        <div class="dashboard-grid">
+        <div class="board">
             <section class="panel team-panel" aria-labelledby="teamScoreHeading">
                 <div class="section-title">
                     <h2 id="teamScoreHeading" data-i18n="teamScore">隊伍分數</h2>
@@ -195,6 +152,52 @@
                 </div>
             </section>
 
+            <section class="panel reward-panel" aria-labelledby="rewardProgressHeading">
+                <div class="section-title">
+                    <h2 id="rewardProgressHeading" data-i18n="rewardProgress">獎勵進度</h2>
+                    <small id="reachedText">已達成 0 / 15</small>
+                </div>
+
+                <div class="stage-progress">
+                    <div class="stage-top">
+                        <span id="stageTitle">下一階段：金槌</span>
+                        <span id="stagePercent" class="num">0%</span>
+                    </div>
+
+                    <progress class="stage-bar" id="stageFill" max="100" value="0" aria-labelledby="stageTitle"></progress>
+
+                    <div class="stage-need" id="stageNeedText">還差 4,000 分 ≈ 154 雪幣</div>
+                </div>
+
+                <div class="reward-rail-wrap" id="rewardRailWrap" role="region" tabindex="0" aria-labelledby="rewardProgressHeading">
+                    <div class="reward-rail">
+                        <div class="rail-line">
+                            <div class="rail-forecast-fill" id="railForecastFill"></div>
+                            <div class="rail-fill" id="railFill"></div>
+                        </div>
+
+                        <div class="reward-list" id="rewardList"></div>
+                    </div>
+                </div>
+
+                <div class="legend-row">
+                    <span class="legend">
+                        <span class="legend-dot current"></span>
+                        <span data-i18n="current">目前</span>
+                        <b class="num" id="railCurrentText">0%</b>
+                    </span>
+                    <span class="legend">
+                        <span class="legend-dot forecast"></span>
+                        <span data-i18n="forecast">預估</span>
+                        <b class="num" id="railForecastText">0%</b>
+                    </span>
+                    <span class="legend">
+                        <span class="legend-dot next"></span>
+                        <span data-i18n="legendNext">下一階段</span>
+                    </span>
+                </div>
+            </section>
+
             <section class="panel strategy-panel" aria-labelledby="strategyHeading">
                 <div class="section-title">
                     <h2 id="strategyHeading" data-i18n="strategyTitle">建議轉法</h2>
@@ -219,7 +222,7 @@
                     </div>
                 </div>
 
-                <p class="strategy-note" id="strategyNote" data-i18n="strategyResetNote" hidden>※ 提前中最高分數，請重新計數</p>
+                <p class="strategy-note" id="strategyNote" hidden>※ 提前中最高分數，請重新計數</p>
             </section>
         </div>
 
