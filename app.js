@@ -1,4 +1,9 @@
-const LANGUAGE_STORAGE_KEY = "snowAvalancheProgressCalculatorLanguage";
+// Shared by every guide site; written only when the user picks a language
+const LANGUAGE_STORAGE_KEY = "coin999_lang";
+// This page's former key: read as a fallback, never written
+const OLD_LANGUAGE_STORAGE_KEY = "snowAvalancheProgressCalculatorLanguage";
+const DEFAULT_LANGUAGE = "zh-Hant";
+const LANGUAGES = ["zh-Hant", "en", "vi", "ja", "ko", "th", "id", "es", "pt-BR"];
 const MODE_STORAGE_KEY = "eventCalculatorMode";
 const SPEED_ROUND_STORAGE_KEY = "speedStarsCalculatorRound";
 const I18N_JSON_PATH = "i18n.json";
@@ -6,7 +11,27 @@ const I18N_JSON_PATH = "i18n.json";
 let languageMeta = {};
 let i18n = {};
 let modeI18n = {};
-let currentLang = localStorage.getItem(LANGUAGE_STORAGE_KEY) || "zh-Hant";
+
+const matchLanguage = (value) => {
+    const code = value ?? "";
+    if (/^zh/i.test(code)) return "zh-Hant";
+    if (/^pt/i.test(code)) return "pt-BR";
+    return LANGUAGES.includes(code) ? code : null;
+};
+
+const readStoredLanguage = (key) => {
+    try {
+        return matchLanguage(localStorage.getItem(key));
+    } catch {
+        return null;
+    }
+};
+
+let currentLang =
+    matchLanguage(new URLSearchParams(location.search).get("lang")) ??
+    readStoredLanguage(LANGUAGE_STORAGE_KEY) ??
+    readStoredLanguage(OLD_LANGUAGE_STORAGE_KEY) ??
+    DEFAULT_LANGUAGE;
 
 const spins = (n) => ({ rewardKey: "rewardSpinsN", params: { n } });
 const speedies = (n) => ({ rewardKey: "rewardSpeediesN", params: { n } });
@@ -121,11 +146,6 @@ const loadI18nJson = async () => {
         i18n = {};
         modeI18n = {};
     }
-
-    if (!i18n[currentLang]) {
-        currentLang = "zh-Hant";
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLang);
-    }
 };
 
 const getLocale = () => languageMeta[currentLang]?.locale ?? "zh-Hant-TW";
@@ -163,6 +183,12 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const applyI18n = () => {
     document.documentElement.lang = currentLang;
     document.title = t("pageTitle");
+
+    const pageName = byId("pageName");
+    if (pageName) pageName.textContent = t(currentMode === "speed" ? "modeSpeed" : "modeAvalanche");
+
+    const languageSelect = byId("languageSelect");
+    if (languageSelect) languageSelect.value = currentLang;
 
     const languageShort = byId("languageShort");
     if (languageShort) languageShort.textContent = languageMeta[currentLang]?.short ?? currentLang;
@@ -631,6 +657,29 @@ const trackHeroHeight = () => {
     }).observe(hero);
 };
 
+const setLanguage = (lang) => {
+    currentLang = lang;
+    applyI18n();
+    calculate();
+};
+
+const chooseLanguage = (lang) => {
+    try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, lang === "pt-BR" ? "pt" : lang);
+    } catch {
+        // Storage blocked: the choice still applies to this visit
+    }
+
+    // Drop ?lang= so a reload keeps the new choice
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+        url.searchParams.delete("lang");
+        history.replaceState(null, "", url);
+    }
+
+    setLanguage(lang);
+};
+
 const bindControls = () => {
     const scoreForm = byId("scoreForm");
     scoreForm?.addEventListener("input", calculate);
@@ -655,15 +704,12 @@ const bindControls = () => {
         refreshView();
     });
 
-    const languageSelect = byId("languageSelect");
-    if (!languageSelect) return;
+    byId("languageSelect")?.addEventListener("change", (event) => chooseLanguage(event.target.value));
 
-    languageSelect.value = currentLang;
-    languageSelect.addEventListener("change", () => {
-        currentLang = languageSelect.value;
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLang);
-        applyI18n();
-        calculate();
+    // Back button from the page cache: pick up a language changed on another site page
+    window.addEventListener("pageshow", (event) => {
+        const lang = event.persisted && readStoredLanguage(LANGUAGE_STORAGE_KEY);
+        if (lang && lang !== currentLang) setLanguage(lang);
     });
 };
 

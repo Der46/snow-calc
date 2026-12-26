@@ -1,8 +1,8 @@
 {
     "languageMeta": {
         "zh-Hant": {
-            "label": "繁體中文",
-            "short": "繁中",
+            "label": "中文",
+            "short": "中文",
             "locale": "zh-Hant-TW",
             "timeZone": "Asia/Taipei",
             "utc": "UTC+08:00"
@@ -57,7 +57,7 @@
             "utc": "UTC-05:00"
         },
         "pt-BR": {
-            "label": "Português do Brasil",
+            "label": "Português",
             "short": "PT",
             "locale": "pt-BR",
             "timeZone": "America/Sao_Paulo",
@@ -67,6 +67,7 @@
     "i18n": {
         "zh-Hant": {
             "pageTitle": "雪崩派對進度計算機",
+            "home": "首頁",
             "coinName": "雪幣",
             "fixedRate": "❄️ 固定換算：1 雪幣 ≈ {rate} 分",
             "rewardProgress": "獎勵進度",
@@ -153,6 +154,7 @@
         },
         "en": {
             "pageTitle": "Avalanche Party Progress Calculator",
+            "home": "Home",
             "coinName": "Snow Coins",
             "fixedRate": "❄️ Fixed: 1 Snow Coin ≈ {rate} pts",
             "rewardProgress": "Reward Progress",
@@ -239,6 +241,7 @@
         },
         "vi": {
             "pageTitle": "Máy tính tiến độ Tiệc Tuyết Lở",
+            "home": "Trang chủ",
             "coinName": "Xu Tuyết",
             "fixedRate": "❄️ Cố định: 1 Xu Tuyết ≈ {rate} điểm",
             "rewardProgress": "Tiến độ thưởng",
@@ -325,6 +328,7 @@
         },
         "ja": {
             "pageTitle": "アバランチパーティ進捗計算機",
+            "home": "ホーム",
             "coinName": "スノーコイン",
             "fixedRate": "❄️ 固定：1 スノーコイン ≈ {rate} pt",
             "rewardProgress": "報酬の進捗",
@@ -411,6 +415,7 @@
         },
         "ko": {
             "pageTitle": "눈사태 파티 진행도 계산기",
+            "home": "홈",
             "coinName": "눈 코인",
             "fixedRate": "❄️ 고정: 눈 코인 1개 ≈ {rate}점",
             "rewardProgress": "보상 진행도",
@@ -497,6 +502,7 @@
         },
         "th": {
             "pageTitle": "เครื่องคำนวณความคืบหน้า Avalanche Party",
+            "home": "หน้าแรก",
             "coinName": "เหรียญหิมะ",
             "fixedRate": "❄️ คงที่: 1 เหรียญหิมะ ≈ {rate} คะแนน",
             "rewardProgress": "ความคืบหน้ารางวัล",
@@ -583,6 +589,7 @@
         },
         "id": {
             "pageTitle": "Kalkulator Progres Avalanche Party",
+            "home": "Beranda",
             "coinName": "Snow Coin",
             "fixedRate": "❄️ Tetap: 1 Snow Coin ≈ {rate} poin",
             "rewardProgress": "Progres Hadiah",
@@ -669,6 +676,7 @@
         },
         "es": {
             "pageTitle": "Calculadora de progreso de Avalanche Party",
+            "home": "Inicio",
             "coinName": "Snow Coins",
             "fixedRate": "❄️ Fijo: 1 Snow Coin ≈ {rate} pts",
             "rewardProgress": "Progreso de premios",
@@ -755,6 +763,7 @@
         },
         "pt-BR": {
             "pageTitle": "Calculadora de Progresso Avalanche Party",
+            "home": "Início",
             "coinName": "Snow Coins",
             "fixedRate": "❄️ Fixo: 1 Snow Coin ≈ {rate} pts",
             "rewardProgress": "Progresso dos prêmios",
